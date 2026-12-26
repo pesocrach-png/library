@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{margin:0;padding:12px;background:#0c0c0e;color:#eee;font:16px system-ui,sans-serif}h1{font-size:20px;color:#d7ff3f;margin:4px 0 10px}input,select,button{box-sizing:border-box;font:inherit;background:#1b1b20;color:#eee;border:1px solid #444;border-radius:10px;padding:10px}input,select{width:100%;margin-bottom:8px}button{cursor:pointer}#rnd,#more{width:100%;background:#d7ff3f;color:#000;font-weight:700;border:0}article{border:1px solid #333;border-radius:12px;padding:12px;margin-top:10px}b{font-size:17px}small{display:block;color:#aaa;margin:4px 0}a{display:inline-block;color:#d7ff3f;margin:6px 14px 0 0}p{font-size:14px;color:#ccc}#c{color:#999;margin:10px 0 0}</style></head><body>
 <h1>🎧 NOISE REPOSITORY</h1>
-<input id="q" placeholder="Группа или альбом"><select id="g"></select><select id="k"></select><select id="d"></select>
+<input id="q" placeholder="Группа, альбом или #тег"><select id="g"></select><select id="k"></select><select id="d"></select>
 <button id="rnd">🎲 Случайный релиз</button><div id="c"></div><div id="m"></div>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>let R=[];let list=[],n=30;const $=i=>document.getElementById(i);
@@ -12,10 +12,10 @@ const dec=y=>Math.floor(y/10)*10+'-е';function el(t,x,p){const e=document.creat
 function card(r){const a=el('article','',$('m'));el('b',r[0]+' — '+r[1],a);el('small',[r[2],r[4],r[5]].filter(Boolean).join(' · '),a);el('small',r[3].join(', '),a);
 const tg=el('a','✈️ Открыть в Telegram',a);tg.href='https://t.me/noiserepository/'+r[8];tg.target='_blank';tg.rel='noopener';
 const s=encodeURIComponent(r[0]+' '+r[1]);[['▶ Deezer','https://www.deezer.com/search/'+s],['▶ YouTube','https://www.youtube.com/results?search_query='+s]].forEach(([t,u])=>{const l=el('a',t,a);l.href=u;l.target='_blank';l.rel='noopener'});
-if(r[6]){const b=el('button','Копировать '+r[6],a);b.onclick=()=>navigator.clipboard.writeText(r[6]).then(()=>b.textContent='Скопировано',()=>b.textContent=r[6])}
+const h=el('div','',a);(r[9]||[]).forEach(t=>{const x=el('button',t,h);x.style.cssText='margin:6px 6px 0 0;padding:4px 8px;font-size:13px';x.onclick=()=>{$('q').value=t;['g','k','d'].forEach(i=>$(i).value='');filt();scrollTo(0,0)}});
 if(r[7]){const d=el('details','',a);el('summary','О релизе',d);el('p',r[7],d)}}
 function show(){$('m').textContent='';list.slice(0,n).forEach(card);if(list.length>n){const b=el('button','Показать ещё',$('m'));b.id='more';b.onclick=()=>{n+=30;show()}}}
-function filt(){const s=$('q').value.trim().toLowerCase();list=R.filter(r=>(!s||(r[0]+' '+r[1]).toLowerCase().includes(s))&&(!$('g').value||r[3].includes($('g').value))&&(!$('k').value||r[4]==$('k').value)&&(!$('d').value||dec(r[2])==$('d').value));n=30;$('c').textContent='Найдено: '+list.length;show()}
+function filt(){const s=$('q').value.trim().toLowerCase();list=R.filter(r=>(!s||(s[0]=='#'?(r[9]||[]).some(t=>t.toLowerCase()==s):(r[0]+' '+r[1]).toLowerCase().includes(s)))&&(!$('g').value||r[3].includes($('g').value))&&(!$('k').value||r[4]==$('k').value)&&(!$('d').value||dec(r[2])==$('d').value));n=30;$('c').textContent='Найдено: '+list.length;show()}
 function init(){
 fill('g','Все жанры',R.flatMap(r=>r[3]));fill('k','Все страны',R.map(r=>r[4]));fill('d','Все годы',R.map(r=>dec(r[2])));
 ['q','g','k','d'].forEach(i=>$(i).oninput=filt);
