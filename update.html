@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Обновление библиотеки</title></head>
+<body style="font:16px system-ui;padding:16px"><h2>Обновление библиотеки</h2><p>Выберите result.json из экспорта канала (можно только за новые даты). Новые релизы добавятся к уже загруженным.</p>
+<input type="file" id="f" accept=".json"><p id="o"></p>
+<script>
+const txt=m=>typeof m.text=='string'?m.text:(m.text||[]).map(x=>typeof x=='string'?x:x.text).join('');
+function head(l){if(l.split('|').length<4||l.startsWith('#'))return null;const p=l.split('|').map(x=>x.trim()),y=p[1].match(/(19|20)\d\d/);const sep=/[—–]/.test(p[1])?/\s*[—–]\s*/:/\s+-\s+/,m=p[1].match(sep);return y&&m?{p,y:+y[0],al:p[1].slice(m.index+m[0].length).trim()}:null}
+function parse(M){const T=M.filter(m=>m.type=='message'&&txt(m).trim()).map(m=>[m.id,txt(m)]),R=new Map();
+T.forEach(([id,t],n)=>{const L=t.split('\n');L.forEach((l,i)=>{const h=head(l.trim());if(!h)return;const{p,y,al}=h;let body=[],tag='',rest=L.slice(i+1);
+if(n+1<T.length&&!rest.some(x=>x.startsWith('#'))&&!T[n+1][1].split('\n').some(x=>head(x)))rest=rest.concat(T[n+1][1].split('\n'));
+for(const x of rest){if(x.startsWith('#')){tag=x.trim().split(/\s+/)[0];break}if(x.startsWith('ТРЕКЛИСТ')||head(x))break;if(x.trim()&&!x.startsWith('====='))body.push(x.trim())}
+const fact=body.join(' ').replace(/^(Интересные факты|Инфосводка)\s*:\s*/,''),cty=p.length>=5?p[p.length-1].replace(/\s*\[.*?\]/g,'').trim():'',dur=(p.slice(3).find(x=>/^~?\d+:\d\d/.test(x))||'').split(' ')[0];
+R.set(p[0].toLowerCase()+'|'+al.toLowerCase()+'|'+y,[p[0],al,y,p[2].split(',').map(g=>g.trim()),cty,dur,tag,fact,id])})});
+return[...R.values()].sort((a,b)=>a[8]-b[8])}
+function merge(old,add){const k=r=>(r[0]+'|'+r[1]+'|'+r[2]).toLowerCase(),ids=new Set(add.map(r=>r[8])),ks=new Set(add.map(k));return old.filter(r=>!ids.has(r[8])&&!ks.has(k(r))).concat(add).sort((a,b)=>a[8]-b[8])}
+if(typeof document!='undefined')document.getElementById('f').onchange=async e=>{const o=document.getElementById('o');try{const d=parse(JSON.parse(await e.target.files[0].text()).messages);if(!d.length)throw 0;const res=await fetch('data.json',{cache:'no-cache'});if(!res.ok)throw 0;const old=await res.json(),all=merge(old,d);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:'application/json'}));a.download='data.json';a.textContent='⬇️ Скачать data.json (было '+old.length+', стало '+all.length+')';o.replaceChildren(a)}catch(x){o.textContent='Не получилось прочитать файл. Нужен result.json из экспорта канала; страница должна быть открыта с вашего сайта.'}};
+</script></body></html>
